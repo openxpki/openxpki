@@ -54,6 +54,7 @@ sub __build_subject_oid_map {
         '2.5.4.46'                      => 'dnQualifier',
         '2.5.4.51'                      => 'houseIdentifier',
         '2.5.4.65'                      => 'pseudonym',
+        '2.5.4.97'                      => 'organizationIdentifier',
 
     };
 }
