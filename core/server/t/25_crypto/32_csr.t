@@ -96,6 +96,17 @@ BggqhkjOPQQDAgNHADBEAiAF1ETQsekJD2Iu3lw9PsfOAPw5QoZhON3OVfX1+OjQ
 vwIgIFuPW953sG+qJM0qOXv9EMPnz3xv6M+oU9xViCJnF6o=
 -----END CERTIFICATE REQUEST-----';
 
+# EC P-256 CSR with an organizationIdentifier (2.5.4.97, X.520) in the
+# subject, as used for eIDAS / PSD2 certificates (ETSI EN 319 412-1)
+my $orgid_csr = '-----BEGIN CERTIFICATE REQUEST-----
+MIIBGjCBwAIBADBeMQswCQYDVQQGEwJERTEZMBcGA1UECgwQRXhhbXBsZSBQU1Ag
+R21iSDEbMBkGA1UEYQwSUFNEREUtQkFGSU4tMTIzNDU2MRcwFQYDVQQDDA5PcmdJ
+ZCBDU1IgVGVzdDBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABCA042u+ztUCKvqR
+PMiwmLhN0oX0vFXrj9EhBgH+r8LThnfK80dxQhMm3tGWzDJZid1qfjElUIVmaHO1
+pjEfTKSgADAKBggqhkjOPQQDAgNJADBGAiEAvs5znQ7loftiPrlIp5j2esZYUtDZ
+hFFNR8Wv95uBLQQCIQDZ7rspWTkS/UFvknbCxaRP5ayypU85PHs3BjosFS3DOA==
+-----END CERTIFICATE REQUEST-----';
+
 # ---------------------------------------------------------------------------
 # Original CSR – backward-compat checks
 # ---------------------------------------------------------------------------
@@ -349,6 +360,25 @@ subtest 'RDN attribute mapping' => sub {
         UNSTRUCTUREDNAME    => ['csr-host'],
         UNSTRUCTUREDADDRESS => ['198.51.100.7'],
     }, 'subject_hash keyed by RDN attribute names');
+};
+
+# ---------------------------------------------------------------------------
+# RDN attribute mapping - organizationIdentifier (2.5.4.97)
+# ---------------------------------------------------------------------------
+subtest 'RDN attribute mapping - organizationIdentifier' => sub {
+    my $x = OpenXPKI::Crypt::PKCS10->new($orgid_csr);
+    ok($x, 'parsed');
+
+    is($x->get_subject,
+        'CN=OrgId CSR Test,organizationIdentifier=PSDDE-BAFIN-123456,O=Example PSP GmbH,C=DE',
+        'subject renders organizationIdentifier');
+
+    is_deeply($x->subject_hash, {
+        CN                     => ['OrgId CSR Test'],
+        ORGANIZATIONIDENTIFIER => ['PSDDE-BAFIN-123456'],
+        O                      => ['Example PSP GmbH'],
+        C                      => ['DE'],
+    }, 'subject_hash keyed by organizationIdentifier');
 };
 
 done_testing;
